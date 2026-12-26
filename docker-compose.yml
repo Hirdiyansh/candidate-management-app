@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: candidates
+      POSTGRES_USER: candidates
+      POSTGRES_PASSWORD: candidates_dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - candidate-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U candidates -d candidates"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/candidates
+      DB_USERNAME: candidates
+      DB_PASSWORD: candidates_dev
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8080/api
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+volumes:
+  candidate-data:

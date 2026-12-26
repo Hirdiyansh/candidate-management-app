@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: candidate-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/candidates}
+    username: ${DB_USERNAME:candidates}
+    password: ${DB_PASSWORD:candidates_dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+server:
+  port: ${PORT:8080}
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
